@@ -201,7 +201,7 @@ def main():
             (base / "Payloads/kernel.macho.trustcache").write_bytes(trust_bytes)
         image = args.output.resolve()
         image.write_bytes(bytes(size_mib * 1024 * 1024))
-    subprocess.run(["mformat", "-i", str(image), "-v", "TURNERUEFI", "-N", "0x4e525554",
+        subprocess.run(["mformat", "-i", str(image), "-v", "TURNERUEFI", "-N", "0x4e525554",
                         "-T", str(size_mib * 2048), "::"], check=True)
         subprocess.run(["mcopy", "-s", "-i", str(image), str(stage / "EFI"), "::/"], check=True)
         files = {}
