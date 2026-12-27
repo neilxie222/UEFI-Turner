@@ -14,6 +14,7 @@ on:
       - 'Resources/MuPatches/**'
       - 'build_uefi.py'
       - 'pip-requirements.txt'
+      - 'tools/**'
 
 permissions:
   contents: read
@@ -41,7 +42,8 @@ jobs:
             MdePkg/Library/BaseFdtLib/libfdt \
             MdePkg/Library/MipiSysTLib/mipisyst \
             BaseTools/Source/C/BrotliCompress/brotli \
-            MdeModulePkg/Library/BrotliCustomDecompressLib/brotli
+            MdeModulePkg/Library/BrotliCustomDecompressLib/brotli \
+            SecurityPkg/DeviceSecurity/SpdmLib/libspdm
 
       - name: Install UEFI build dependencies
         run: |
