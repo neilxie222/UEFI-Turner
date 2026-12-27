@@ -58,7 +58,43 @@ jobs:
           .venv/bin/pip install -r pip-requirements.txt
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
+      - name: Clone pinned UniXNU and the device repository as siblings
+        run: |
+          set -euo pipefail
+          git init ../UniXNU
+          git -C ../UniXNU remote add origin https://github.com/neilxie222/UniXNU.git
+          git -C ../UniXNU fetch --depth 1 origin 83dadfe498e6b2259b9d03b0e979756b50e45808
+          git -C ../UniXNU checkout -q FETCH_HEAD
+          git -C ../UniXNU submodule update --init --depth 1 -- drivers/DarwinBoot
+          git init ../UniXNU-Turner
+          git -C ../UniXNU-Turner remote add origin https://github.com/neilxie222/UniXNU-Turner.git
+          git -C ../UniXNU-Turner fetch --depth 1 origin main
+          git -C ../UniXNU-Turner checkout -q FETCH_HEAD
+          echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)" >> "$GITHUB_ENV"
+
+      - name: Build UniXNU package and DarwinBoot
+        run: |
+          set -euo pipefail
+          UNIXNU="$GITHUB_WORKSPACE/../UniXNU"
+          UNIXNU_EDK2="$GITHUB_WORKSPACE/Mu_Basecore" UNIXNU_BUILD_DIR="$GITHUB_WORKSPACE/out/package" \
+            bash "$UNIXNU/package/build.sh" -b DEBUG -t CLANGPDB 2>&1 | tee package.log
+          UNIXNU_EDK2="$GITHUB_WORKSPACE/Mu_Basecore" TARGET=DEBUG \
+            bash "$UNIXNU/scripts/build-darwinboot.sh" 2>&1 | tee darwinboot.log
+
+      - name: Build the UEFI-only menu payload
+        run: |
+          set -euo pipefail
+          python3 tools/make_payload.py \
+            --config ../UniXNU-Turner/package/unixnu-uefi-test.toml \
+            --efi-dir out/package/Build/Out/AARCH64-DEBUG \
+            --output out/payload.img \
+            --watchdog-timeout-seconds 31 --no-auto-fastboot
+
       - name: Build turner UEFI (DEBUG)
+        env:
+          TURNER_UNIXNU_PACKAGE: ${{ github.workspace }}/../UniXNU/package
+          TURNER_DARWINBOOT_PACKAGE: ${{ github.workspace }}/../UniXNU/drivers/DarwinBoot
+          TURNER_PAYLOAD_IMAGE: ${{ github.workspace }}/out/payload.img
         run: |
           set -euo pipefail
           .venv/bin/python build_uefi.py -d turner -r DEBUG 2>&1 | tee build-turner-uefi.log
@@ -85,6 +121,10 @@ jobs:
             Build/turnerPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd
             Mu-turner.bin
             build-turner-uefi.log
+            package.log
+            darwinboot.log
+            out/payload.img
+            out/package/Build/Out/AARCH64-DEBUG/*.efi
             Build/turnerPkg/DEBUG_CLANGPDB/FV/*.inf
           if-no-files-found: warn
           retention-days: 3
