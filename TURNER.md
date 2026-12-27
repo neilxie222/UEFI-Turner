@@ -7,6 +7,18 @@ run on turner.** The Dali evidence lives in the unmodified
 numbers still inside this tree (see "Still Dali values" below) must be treated
 as unverified until a live turner FDT says otherwise.
 
+## Build status
+
+GitHub Actions `Turner UEFI firmware` run
+[52050632799](https://github.com/neilxie222/UEFI-Turner/actions/runs/52050632799)
+(2026-12-27, ubuntu-24.04) compiled the DEBUG firmware end to end: hosted
+UniXNU package, DarwinBoot, the UEFI-only menu payload and the 64 MiB
+`SILICIUM_UEFI.fd` (SHA-256
+`f858b4ba4c6c7e2d401890a96efe1abcaebae1b89f8fe291f62c97354b4a53c1`).
+The workflow is `.github/workflows/turner-uefi.yml`. This is a host compile
+only: it has not been flashed or run on turner, and the values listed below
+are still Dali's.
+
 Device policy and the UniXNU payload configuration belong in the sibling
 `UniXNU-Turner` repository; generic UniXNU application sources stay in the
 pinned `UniXNU` checkout.
