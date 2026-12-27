@@ -159,6 +159,8 @@ def handle_git_patch (submodule_path: Path, patch_name: str, remove: bool) -> bo
     cmd = [
         "git",
         "apply",
+        # Mu_Basecore stores some files with CRLF; the repo patches are LF.
+        "--ignore-whitespace",
         absolute_patch_path
     ]
 
