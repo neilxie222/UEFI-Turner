@@ -63,6 +63,19 @@ jobs:
           set -euo pipefail
           .venv/bin/python build_uefi.py -d turner -r DEBUG 2>&1 | tee build-turner-uefi.log
 
+      - name: Diagnose Mu patch state on failure
+        if: failure()
+        run: |
+          set +e
+          git -C Mu_Basecore rev-parse HEAD
+          git -C Mu_Basecore status --short | head -30
+          git -C Mu_Basecore diff --stat | tail -5
+          for p in Resources/MuPatches/*.patch; do
+            echo "== $p"
+            git -C Mu_Basecore apply --check --verbose "$PWD/$p" 2>&1 | head -40
+            echo "rc=${PIPESTATUS[0]}"
+          done
+
       - name: Upload UEFI artifacts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
